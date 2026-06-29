@@ -5,6 +5,7 @@ export 'liquid_glass_helper.dart';
 
 import 'dart:developer' as developer;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:native_glass_navbar/liquid_glass_helper.dart';
@@ -162,6 +163,12 @@ class _NativeGlassNavBarState extends State<NativeGlassNavBar> {
             viewType: 'NativeTabBar',
             creationParams: _createParams(),
             creationParamsCodec: const StandardMessageCodec(),
+            // Claim taps eagerly so an ancestor GestureDetector (e.g. a
+            // tap-to-unfocus wrapper) can't win the gesture arena and swallow
+            // tab taps before they reach the native UITabBar.
+            gestureRecognizers: const <Factory<OneSequenceGestureRecognizer>>{
+              Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new),
+            },
             onPlatformViewCreated: (id) {
               _channel = MethodChannel('NativeTabBar_$id');
               _channel!.setMethodCallHandler((call) async {
